@@ -1,0 +1,111 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+import Logo from "../components/Logo.astro";
+const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapQuery)}`;
+const words = "Hugo’s is a café led by the art of hosting. We notice the small things, speak when it helps, and leave you room to take your time.".split(" ");
+const moods = [
+  { label: "Start", img: "start-coffee", alt: "Roasted coffee beans, close up", rows: [["Coffee", "Awake, easy, social. A good way to begin."]] },
+  { label: "Pause", img: "pause-tea", alt: "Loose black tea leaves, close up", rows: [["Tea", "Light, calm, unhurried. Slow down and reset."]] },
+  { label: "Stay", img: "stay-matcha", alt: "Matcha powder swept into ridges", rows: [["Matcha and house specials", "Settled and comfortable. For sitting a little longer."]] },
+];
+---
+<Base title="Hugo’s: an everyday café for your in-between" description="Coffee, tea and matcha, made with care. Hugo’s is a café led by the art of hosting: easy to walk into, easy to return to.">
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a href="#top" aria-label="Hugo’s, back to top"><Logo /></a>
+    <ul>
+      <li><a class="ul" href="#menu">Start · Pause · Stay</a></li>
+      <li><a class="ul" href="#house">The house</a></li>
+      <li><a class="ul" href="#visit">Visit</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <section class="hero" id="top" data-enter>
+    <div class="wrap">
+      <div>
+        <h1>Everyday café for your in-between</h1>
+        <p>Coffee, tea and matcha, made with care. Come in, stay as long as you like.</p>
+        <a class="btn" id="hero-cta" href="#visit">Get directions</a>
+      </div>
+      <figure class="ph" data-enter><img src="/images/hero.jpg" alt="A cup of coffee from above, with the Hugo’s mark in the foam" width="1200" height="1500" fetchpriority="high" style="object-position:70% 45%" /></figure>
+    </div>
+  </section>
+
+  <section class="visit" id="visit" data-place="visit">
+    <div class="wrap split">
+      <div class="panel">
+        <div class="head"><h2>Visit</h2></div>
+        <div class="cols">
+          <address>{site.address.map((l) => <div>{l}</div>)}<a class="link ul" href={map} style="margin-top:12px">See on the map <span>→</span></a></address>
+          <div class="hours" data-assumed={site.hoursAssumed || undefined}>
+            {site.hours.map(([d, t]) => (<><span>{d}</span><span>{t}</span></>))}
+          </div>
+        </div>
+      </div>
+      <figure class="ph zoom"><img src="/images/visit.jpg" alt="Hugo’s entrance from the street" width="1200" height="900" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="offer" id="menu">
+    <div class="wrap">
+      <div class="head"><h2>Start, pause, stay</h2><p class="muted">Choose by mood. We’ll match your pace.</p></div>
+      <div class="groups">
+        {moods.map((m) => (
+          <div>
+            <figure class="ph zoom"><img src={`/images/${m.img}.jpg`} alt={m.alt} width="800" height="1000" loading="lazy" /></figure>
+            <div class="label">{m.label}</div>
+            <ul class="rows">{m.rows.map(([n, d]) => <li><b>{n}</b><span class="muted">{d}</span></li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <div class="set">
+        <h3 style="font-size:28px">The Take Your Time set</h3>
+        <p class="muted" style="margin-top:8px">One coffee to start, one tea to pause, one matcha or house special to stay. A quiet tasting, best enjoyed slowly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="place" id="house">
+    <div class="wrap split">
+      <div>
+        <h2>A house you’re invited into</h2>
+        <p data-words>{words.map((w) => <><span class="w">{w}</span>{" "}</>)}</p>
+        <a class="link ul" href="#visit">Find us <span>→</span></a>
+      </div>
+      <figure class="ph zoom"><img src="/images/place.jpg" alt="A small round table with a croissant, a coffee and a magazine" width="1200" height="900" loading="lazy" /></figure>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div>
+      <Logo />
+      <p class="muted">{site.tagline}.</p>
+      <p style="margin-top:24px">{site.address.join(", ")}</p>
+    </div>
+    <ul><li class="label">Browse</li><li><a class="ul" href="#menu">Start · Pause · Stay</a></li><li><a class="ul" href="#house">The house</a></li><li><a class="ul" href="#visit">Visit</a></li></ul>
+    <ul><li class="label">Follow</li><li><a class="ul" href={site.instagram}>Instagram</a></li><li class="muted">See you again.</li></ul>
+  </div>
+</footer>
+
+<div class="bar off" id="bar"><a class="btn" href="#visit">Get directions</a></div>
+
+<script>
+  // Phone bar: shows once the hero button has scrolled away.
+  const cta = document.getElementById("hero-cta"), bar = document.getElementById("bar");
+  if (cta && bar) new IntersectionObserver(([e]) => bar.classList.toggle("off", e.isIntersecting)).observe(cta);
+  // The one moment: words of the house statement darken as you read through them.
+  const ws = [...document.querySelectorAll<HTMLElement>("[data-words] .w")];
+  const run = () => {
+    const p = document.querySelector("[data-words]")!.getBoundingClientRect();
+    const t = Math.min(1, Math.max(0, (innerHeight * 0.85 - p.top) / (innerHeight * 0.5 + p.height)));
+    ws.forEach((w, i) => w.classList.toggle("on", i / ws.length < t));
+  };
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { addEventListener("scroll", run, { passive: true }); run(); }
+  else ws.forEach((w) => w.classList.add("on"));
+</script>
+</Base>

@@ -1,0 +1,9 @@
+---
+import { site } from "../config.js";
+---
+<header style="display:flex; justify-content:space-between; padding:1rem; max-width:960px; margin:0 auto;">
+  <strong>{site.name}</strong>
+  <nav style="display:flex; gap:1rem;">
+    {site.nav.map((item) => <a href={item.href}>{item.label}</a>)}
+  </nav>
+</header>
