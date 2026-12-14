@@ -82,15 +82,35 @@ footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--gut)}
 footer img{height:40px;width:auto;margin-bottom:24px}
 footer ul{list-style:none;padding:0;display:grid;gap:8px}
 
-/* phone bar */
-.bar{display:none}
+/* first-visit intro (only when <html class="has-intro">) */
+.intro,.fly{display:none}
+html.has-intro .intro{display:flex;height:100svh;align-items:flex-end;justify-content:center;padding-bottom:32px}
+html.has-intro .fly{display:block;position:fixed;left:0;top:0;width:min(56vw,480px);z-index:30;transform-origin:0 0;pointer-events:none;will-change:transform}
+.fly img{width:100%;height:auto;animation:introIn 1s cubic-bezier(.2,.7,.2,1) .15s both}
+.hint{display:block;animation:introIn 1s ease 1.2s both;color:var(--muted)}
+@keyframes introIn{from{opacity:0;transform:translateY(24px)}}
+html.has-intro .nav{opacity:0}
+html.has-intro:not(.intro-done) .nav-logo{opacity:0}
+html.has-intro:not(.intro-done) .nav ul{pointer-events:none}
+html.intro-done .fly{visibility:hidden}
+html.has-intro [data-enter]{animation:none}
+
+/* mobile menu button: hidden on desktop */
+.menu-btn{display:none}
+.nav .menu{display:none;list-style:none;padding:0}
+html.has-intro:not(.intro-done) .menu-btn{pointer-events:none}
 @media(max-width:900px){
   .hero .wrap,.split,.groups,.pair,footer .wrap{grid-template-columns:1fr}
   .hero{min-height:0}.hero .ph{min-height:0;aspect-ratio:4/5}
   .groups .ph{aspect-ratio:16/10}.nav ul{display:none}.panel{padding:24px}.panel .cols{grid-template-columns:1fr}
   .visit .split{display:flex;flex-direction:column}
-  .bar{display:block;position:fixed;inset:auto 0 0;padding:12px var(--gut);background:var(--ground);border-top:1px solid #0000001a;z-index:20;transition:transform .25s}
-  .bar.off{transform:translateY(100%)}.bar .btn{width:100%;justify-content:center;min-height:48px}
+  .menu-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:48px;height:48px;margin-right:-12px;background:none;border:0;color:inherit;cursor:pointer}
+  .menu-btn i{display:block;width:22px;height:2px;background:currentColor;transition:transform .25s}
+  .nav.open .menu-btn i:first-child{transform:translateY(4px) rotate(45deg)}
+  .nav.open .menu-btn i:last-child{transform:translateY(-4px) rotate(-45deg)}
+  .nav.open .menu{display:block;position:absolute;top:var(--nav);left:0;right:0;background:var(--ground);border-bottom:1px solid #0000001a;padding:8px var(--gut) 24px}
+  .menu a{display:block;padding:16px 0;font:400 28px/1.2 var(--f-display);text-decoration:none;border-bottom:1px solid #1d1d1d1a}
+  footer{padding-bottom:72px}
   .btn{width:100%;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.w{opacity:1}html{scroll-behavior:auto}}

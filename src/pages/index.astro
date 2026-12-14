@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { site } from "../data/site";
 import Logo from "../components/Logo.astro";
+const links = [["Start · Pause · Stay", "/#menu"], ["The house", "/#house"], ["Visit", "/#visit"]]; // add future pages here
 const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapQuery)}`;
 const words = "Hugo’s is a café led by the art of hosting. We notice the small things, speak when it helps, and leave you room to take your time.".split(" ");
 const moods = [
@@ -11,15 +12,16 @@ const moods = [
 ];
 ---
 <Base title="Hugo’s: an everyday café for your in-between" description="Coffee, tea and matcha, made with care. Hugo’s is a café led by the art of hosting: easy to walk into, easy to return to.">
+<div class="fly" aria-hidden="true"><Logo class="fly-img" /></div>
+<div class="intro" aria-hidden="true"><div class="hintbox"><span class="label hint">Scroll Down</span></div></div>
+
 <nav class="nav" aria-label="Main">
   <div class="wrap">
-    <a href="#top" aria-label="Hugo’s, back to top"><Logo /></a>
-    <ul>
-      <li><a class="ul" href="#menu">Start · Pause · Stay</a></li>
-      <li><a class="ul" href="#house">The house</a></li>
-      <li><a class="ul" href="#visit">Visit</a></li>
-    </ul>
+    <a href="#top" aria-label="Hugo’s, back to top"><Logo class="nav-logo" /></a>
+    <ul>{links.map(([t, h]) => <li><a class="ul" href={h}>{t}</a></li>)}</ul>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu"><i></i><i></i></button>
   </div>
+  <ul class="menu" id="mobile-menu">{links.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul>
 </nav>
 
 <main id="main">
@@ -92,12 +94,35 @@ const moods = [
   </div>
 </footer>
 
-<div class="bar off" id="bar"><a class="btn" href="#visit">Get directions</a></div>
 
 <script>
-  // Phone bar: shows once the hero button has scrolled away.
-  const cta = document.getElementById("hero-cta"), bar = document.getElementById("bar");
-  if (cta && bar) new IntersectionObserver(([e]) => bar.classList.toggle("off", e.isIntersecting)).observe(cta);
+  // First-visit intro: the big logotype travels into the nav as you scroll the first screen.
+  const root = document.documentElement;
+  if (root.classList.contains("has-intro")) {
+    try { sessionStorage.setItem("hugosIntro", "1"); } catch {}
+    const fly = document.querySelector<HTMLElement>(".fly")!, nav = document.querySelector<HTMLElement>(".nav")!;
+    const hint = document.querySelector<HTMLElement>(".hintbox")!, nl = document.querySelector<HTMLElement>(".nav-logo")!;
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+    const step = () => {
+      const w = fly.offsetWidth, h = fly.offsetHeight, r = nl.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.7))), e = ease(p);
+      const x0 = (innerWidth - w) / 2, y0 = (innerHeight - h) / 2, s = w ? r.width / w : 1;
+      fly.style.transform = `translate(${x0 + (r.left - x0) * e}px,${y0 + (r.top - y0) * e}px) scale(${1 + (s - 1) * e})`;
+      nav.style.opacity = String(Math.max(0, (p - 0.6) / 0.4));
+      hint.style.opacity = String(Math.max(0, 1 - p * 4));
+      root.classList.toggle("intro-done", p >= 1);
+    };
+    addEventListener("scroll", step, { passive: true });
+    addEventListener("resize", step);
+    fly.querySelector("img")?.addEventListener("load", step);
+    step();
+  }
+  // Mobile menu
+  const navEl = document.querySelector<HTMLElement>(".nav")!, btn = document.querySelector<HTMLElement>(".menu-btn")!;
+  const setMenu = (open: boolean) => { navEl.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); };
+  btn.addEventListener("click", () => setMenu(!navEl.classList.contains("open")));
+  navEl.querySelectorAll(".menu a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
   // The one moment: words of the house statement darken as you read through them.
   const ws = [...document.querySelectorAll<HTMLElement>("[data-words] .w")];
   const run = () => {

@@ -2,6 +2,6 @@
 // Files live in public/brand/ as <kind>-<tone>.svg, e.g. logotype-charcoal.svg
 // kind: logotype | logomark    tone: offwhite | beige | olive | terracotta | charcoal
 // Use a light tone (offwhite, beige) only on olive, terracotta or charcoal grounds.
-const { kind = "logotype", tone = "charcoal" } = Astro.props;
+const { kind = "logotype", tone = "charcoal", class: cls } = Astro.props;
 ---
-<img src={`/brand/${kind}-${tone}.svg`} alt={kind === "logotype" ? "Hugo’s" : ""} />
+<img class={cls} src={`/brand/${kind}-${tone}.svg`} alt={kind === "logotype" ? "Hugo’s" : ""} />

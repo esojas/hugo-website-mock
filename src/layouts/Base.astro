@@ -8,6 +8,12 @@ const { title, description } = Astro.props;
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="page-type" content="place" /><meta name="site-kind" content="other" /><meta name="page-kind" content="place" />
+  <script is:inline>
+    // First visit of the session only. Skipped for reduced motion, deep links, or a restored scroll.
+    (function(){var d=document.documentElement,seen=false;
+      try{seen=!!sessionStorage.getItem("hugosIntro")}catch(e){}
+      if(!seen&&!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("has-intro");})();
+  </script>
   <title>{title}</title>
   <meta name="description" content={description} />
   <meta property="og:title" content={title} /><meta property="og:description" content={description} />
